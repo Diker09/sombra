@@ -39,7 +39,7 @@ FSR402 (gatillo) ─► ADC1                               ▲
 **Diseño mecánico y electrónico**
 - Python con build123d / text-to-cad para el CAD paramétrico y la optimización topológica de los eslabones.
 - Slicer 3D para PETG (boquilla 0,4 mm, capa 0,2 mm).
-- KiCad 7 para las dos PCB (una capa, para planchado).
+- Para las dos PCB una capa, (para planchado).
 
 **Hardware principal:** Black Pill STM32F401 (×2), servos Feetech STS3215 (×6), AS5600 (×5), TCA9548A, FSR402, HC-12, DFPlayer, regulador XL4005 y 7805.
 
