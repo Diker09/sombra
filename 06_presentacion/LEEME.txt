@@ -1,0 +1,5 @@
+Diapositivas del proyecto (11 diapositivas con renders del CAD y captura de la HMI):
+https://claude.ai/artifact/BFD5o4vkGXBPuJf55AYfUs
+
+Para entregarlas dentro del ZIP: abre el enlace, descarga la presentacion como .pptx o PDF
+y guardala en esta carpeta (06_presentacion).

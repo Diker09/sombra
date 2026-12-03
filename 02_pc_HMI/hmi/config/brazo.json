@@ -1,0 +1,15 @@
+{
+  "_doc": "Configuracion compartida por la HMI y el backend. Los limites deben coincidir con brazo_config.c del STM32; si el STM32 reporta otros, mandan los del STM32.",
+  "joints": [
+    {"id": 1, "name": "shoulder_pan",  "min": -100, "max": 100, "twin": {"offset": 0,   "sign": 1}},
+    {"id": 2, "name": "shoulder_lift", "min": -66,  "max": 67,  "twin": {"offset": -90, "sign": 1}},
+    {"id": 3, "name": "elbow_flex",    "min": -93,  "max": 95,  "twin": {"offset": 0,   "sign": 1}},
+    {"id": 4, "name": "wrist_flex",    "min": -80,  "max": 73,  "twin": {"offset": 0,   "sign": 1}},
+    {"id": 5, "name": "wrist_roll",    "min": -142, "max": 170, "twin": {"offset": 0,   "sign": 1}},
+    {"id": 6, "name": "gripper",       "min": -5,   "max": 90,  "twin": {"offset": 0,   "sign": 1}}
+  ],
+  "_twin": "Solo para dibujar el gemelo 3D: angulo_modelo = sign * (grados_motor + offset). Ajustar mirando el brazo real.",
+  "max_speed_deg_s": 60,
+  "temp_max_c": 70,
+  "track_ok_deg": 2
+}

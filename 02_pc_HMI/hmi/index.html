@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B1838">
+<title>SOMBRA · HMI</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+<script>try{const t=localStorage.getItem('sombra-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<div class="chrome">
+<header class="top">
+  <div class="brand">
+    <h1 class="wordmark"><span class="shadow-word" data-text="SOMBRA">SOMBRA</span></h1>
+    <p class="eyebrow">HMI · gemelo digital SO-101</p>
+  </div>
+
+  <div class="seg modes" role="radiogroup" aria-label="Modo de control">
+    <button type="button" role="radio" data-mode="sim">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      <span>Simulación</span></button>
+    <button type="button" role="radio" data-mode="MANUAL">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="2"/><path d="M7 18h5M9.5 14v4M16 9h5M18.5 6.5L21 9l-2.5 2.5"/></svg>
+      <span>HMI → Robot</span></button>
+    <button type="button" role="radio" data-mode="TELEOP">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.2"/><path d="M12 13v8"/></svg>
+      <span>Teleoperación</span></button>
+    <button type="button" role="radio" data-mode="CAL">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+      <span>Calibración</span></button>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="theme" class="icon-btn" aria-label="Cambiar tema claro u oscuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <button type="button" id="arm" class="btn arm" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>
+      <span>Habilitar</span></button>
+    <button type="button" id="stop" class="btn stop" aria-label="Paro: detener y retener la posición">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      <span>PARO</span></button>
+  </div>
+</header>
+
+<section class="statusbar">
+  <div class="state" id="state" role="status" aria-live="polite">
+    <span class="state-dot"></span>
+    <div><b id="state-label">SIMULACIÓN</b><small id="state-sub"></small></div>
+    <button type="button" id="rearm" class="btn small" hidden>Rearmar</button>
+  </div>
+  <dl class="kpis" id="kpis"></dl>
+</section>
+</div>
+
+<main class="layout">
+  <section class="card viewer" id="viewer" aria-label="Gemelo digital 3D">
+    <div class="card-head overlay">
+      <h2>Gemelo digital</h2>
+      <div class="legend">
+        <span><i class="sw solid"></i><span id="legend-real">Simulado</span></span>
+        <span><i class="sw ghost"></i>Ordenada</span>
+      </div>
+    </div>
+    <p id="viewer-msg" class="viewer-msg" hidden></p>
+    <p class="viewer-foot">Arrastra para girar · pellizca para acercar</p>
+  </section>
+
+  <section class="card calcard" id="cal-card" aria-labelledby="cal-title" hidden>
+    <div class="card-head">
+      <h2 id="cal-title">Calibración del cero</h2>
+      <span class="hint">pasos crudos del servo · 4096 pasos = 360°</span>
+    </div>
+    <div id="cal"></div>
+  </section>
+
+  <section class="card joints" id="joints-card" aria-labelledby="joints-title">
+    <div class="card-head">
+      <h2 id="joints-title">Articulaciones</h2>
+      <span class="hint" id="joints-hint">grados de motor · límites del STM32</span>
+    </div>
+    <div id="joints"></div>
+  </section>
+
+  <section class="card telemetry" aria-labelledby="tel-title">
+    <div class="card-head">
+      <h2 id="tel-title">Telemetría de los servos</h2>
+      <span class="badge" id="tel-src">—</span>
+    </div>
+    <div class="servo-grid" id="servos"></div>
+  </section>
+
+  <section class="card events" aria-labelledby="ev-title">
+    <div class="card-head"><h2 id="ev-title">Avisos</h2></div>
+    <ul id="alerts" aria-live="polite"></ul>
+  </section>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

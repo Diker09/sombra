@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FSR402 · Banco de caracterización</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1014'/%3E%3Cpath d='M4 22h6l3-12 4 16 3-9h8' fill='none' stroke='%233ad6b8' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- =========================================================== Barra superior -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21h6l3-12 4 16 3-9h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div>
+      <div class="brand-title">FSR402 <span>·</span> Banco de caracterización</div>
+      <div class="brand-sub">ESP32‑WROOM‑32U · GPIO34 / ADC1 · USB‑Serial 115200 8N1</div>
+    </div>
+  </div>
+
+  <div class="status-strip">
+    <div class="stat-cell conn" id="connCell" data-state="disconnected">
+      <span class="led"></span>
+      <div><div class="stat-k">Enlace</div><div class="stat-v" id="connText">Desconectado</div></div>
+    </div>
+    <div class="stat-cell" title="La API Web Serial no expone el nombre COMx a la página: se identifica el puerto por su puente USB‑UART (VID:PID). El nombre COM aparece en el selector del navegador al pulsar «Buscar puerto».">
+      <div><div class="stat-k">Puerto</div><div class="stat-v mono" id="portText">—</div></div>
+    </div>
+    <div class="stat-cell">
+      <div><div class="stat-k">Tasa</div><div class="stat-v mono" id="rateText">— Hz</div></div>
+    </div>
+    <div class="stat-cell" title="Líneas válidas / rechazadas por el validador del protocolo">
+      <div><div class="stat-k">Líneas OK / rech.</div><div class="stat-v mono" id="linesText">0 / 0</div></div>
+    </div>
+    <div class="stat-cell" title="Identificación enviada por el firmware al arrancar">
+      <div><div class="stat-k">Firmware</div><div class="stat-v mono" id="fwText">—</div></div>
+    </div>
+  </div>
+
+  <div class="disclaimer" title="Sistema de caracterización experimental. Las estimaciones dependen de la calibración realizada y del comportamiento no lineal, la histéresis y la deriva del FSR402.">
+    Instrumento experimental · no certificado
+  </div>
+</header>
+
+<div class="banner" id="unsupportedBanner" hidden>
+  Este navegador no soporta la API Web Serial. Abra la aplicación en <b>Google Chrome</b> o <b>Microsoft Edge</b> (escritorio, v89+) desde <span class="mono">http://localhost:8402</span>.
+</div>
+
+<div class="layout">
+  <!-- ========================================================= Panel lateral -->
+  <aside class="sidebar">
+
+    <section class="panel">
+      <h2 class="panel-h"><span class="idx">01</span> Conexión serial</h2>
+      <label class="field">
+        <span class="field-k">Puerto USB‑Serial</span>
+        <select id="portSelect"></select>
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="btnAuthorize" title="Abre el selector del navegador con los puertos COM disponibles">Buscar puerto…</button>
+      </div>
+      <div class="btn-row two">
+        <button class="btn primary" id="btnConnect">Conectar</button>
+        <button class="btn" id="btnDisconnect" disabled>Desconectar</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-h"><span class="idx">02</span> Adquisición</h2>
+      <div class="btn-row two">
+        <button class="btn primary" id="btnStart" disabled>▶ Iniciar</button>
+        <button class="btn" id="btnPause" disabled>❚❚ Pausar</button>
+      </div>
+      <div class="kv"><span>Estado</span><b id="acqState">Detenida</b></div>
+      <div class="kv"><span>Registro</span><b class="mono" id="logInfo">0 muestras · 0.0 s</b></div>
+    </section>
+
+    <section class="panel readouts">
+      <h2 class="panel-h"><span class="idx">03</span> Lecturas en vivo</h2>
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="ro-k">ADC instantáneo</div>
+          <div class="ro-v mono" id="roRaw">—</div>
+          <div class="ro-u">cuentas</div>
+        </div>
+        <div class="readout accent">
+          <div class="ro-k">ADC filtrado</div>
+          <div class="ro-v mono" id="roFilt">—</div>
+          <div class="ro-u">cuentas</div>
+        </div>
+        <div class="readout">
+          <div class="ro-k">Tensión nodo</div>
+          <div class="ro-v mono" id="roMv">—</div>
+          <div class="ro-u">mV</div>
+        </div>
+        <div class="readout">
+          <div class="ro-k">R<sub>FSR</sub> estimada</div>
+          <div class="ro-v mono" id="roR">—</div>
+          <div class="ro-u">kΩ</div>
+        </div>
+      </div>
+      <div class="sat-warn" id="satWarn" hidden>⚠ ADC en saturación (≥ 4090): la lectura no es válida por encima de este nivel.</div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-h"><span class="idx">04</span> Estabilidad</h2>
+      <div class="stab" id="stabBox" data-state="insuficiente">
+        <span class="stab-led"></span>
+        <span class="stab-label" id="stabLabel">SIN DATOS</span>
+      </div>
+      <div class="stab-meters">
+        <div class="kv"><span>σ ventana</span><b class="mono" id="stabStd">—</b></div>
+        <div class="kv"><span>Rango (máx−mín)</span><b class="mono" id="stabRange">—</b></div>
+        <div class="kv"><span>Deriva</span><b class="mono" id="stabSlope">—</b></div>
+      </div>
+      <div class="hint" id="stabCrit">Criterio: σ ≤ 8 y rango ≤ 30 cuentas en 2 s</div>
+    </section>
+
+    <section class="panel weight">
+      <h2 class="panel-h"><span class="idx">05</span> Masa estimada</h2>
+      <div class="weight-box" id="weightBox" data-state="none">
+        <div class="weight-v mono"><span id="weightVal">—</span><span class="weight-u">g</span></div>
+        <div class="weight-msg" id="weightMsg">Sin calibración válida</div>
+      </div>
+      <div class="kv"><span>Curva</span><b id="weightCurve">—</b></div>
+      <div class="kv"><span>Dispersión por ruido (1σ)</span><b class="mono" id="weightNoise">—</b></div>
+      <div class="tare-row">
+        <div class="kv"><span>Neto (tara temporal)</span><b class="mono" id="weightNet">—</b></div>
+        <div class="btn-row two">
+          <button class="btn sm" id="btnTare" disabled title="Resta la estimación actual. No modifica los datos de calibración.">Tara</button>
+          <button class="btn sm" id="btnClearTare" disabled>Quitar tara</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ========================================================= Área principal -->
+  <main class="main">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="monitor" role="tab">Monitor</button>
+      <button class="tab" data-tab="calib" role="tab">Calibración</button>
+      <button class="tab" data-tab="analysis" role="tab">Histéresis y repetibilidad</button>
+      <button class="tab" data-tab="data" role="tab">Datos y configuración</button>
+    </nav>
+
+    <!-- ------------------------------------------------------- MONITOR -->
+    <section class="tab-page active" id="tab-monitor">
+      <div class="card grow">
+        <div class="card-h">
+          <h3>Señal ADC vs tiempo</h3>
+          <div class="toolbar">
+            <label class="tb-field">Ventana
+              <select id="tcWindow">
+                <option value="10">10 s</option><option value="30">30 s</option>
+                <option value="60">60 s</option><option value="120">120 s</option><option value="300">300 s</option>
+              </select>
+            </label>
+            <label class="tb-field">Escala Y
+              <select id="tcYMode"><option value="auto">Automática</option><option value="full">0 – 4095</option></select>
+            </label>
+            <label class="chk"><input type="checkbox" id="tcRaw" checked><i class="sw raw"></i>Instantánea</label>
+            <label class="chk"><input type="checkbox" id="tcFilt" checked><i class="sw filt"></i>Filtrada</label>
+            <button class="btn sm" id="btnClearChart">Limpiar gráfica</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="timeChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Diagnóstico del enlace</h3></div>
+        <div class="diag-grid">
+          <div class="kv"><span>Última línea válida</span><b class="mono" id="diagLast">—</b></div>
+          <div class="kv"><span>Última línea rechazada</span><b class="mono" id="diagErr">—</b></div>
+          <div class="kv"><span>Bytes recibidos</span><b class="mono" id="diagBytes">0</b></div>
+          <div class="kv"><span>Formato esperado</span><b class="mono">adc_inst,adc_filt,mV ↵</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- CALIBRACIÓN -->
+    <section class="tab-page" id="tab-calib">
+      <div class="calib-grid">
+        <div class="card">
+          <div class="card-h"><h3>Registro de punto</h3></div>
+
+          <div class="field">
+            <span class="field-k">Serie de medición</span>
+            <div class="seg" id="seriesSeg">
+              <button data-series="carga" class="active"><i class="dot carga"></i>Carga ↑</button>
+              <button data-series="descarga"><i class="dot descarga"></i>Descarga ↓</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-k">Masa conocida</span>
+              <div class="input-unit"><input type="number" id="massInput" min="0" step="any" placeholder="p. ej. 200"><span>g</span></div>
+            </label>
+            <label class="field">
+              <span class="field-k">Ventana de captura</span>
+              <div class="input-unit"><input type="number" id="captureSec" min="0.5" max="60" step="0.5"><span>s</span></div>
+            </label>
+          </div>
+          <label class="chk block"><input type="checkbox" id="waitStable"><i class="box"></i>Esperar estabilidad antes de capturar</label>
+
+          <div class="btn-row two">
+            <button class="btn" id="btnZero" title="Registra el cero experimental (masa 0 g, sin carga) en la serie seleccionada">Registrar cero</button>
+            <button class="btn primary" id="btnCapture">Registrar punto</button>
+          </div>
+
+          <div class="capture-status" id="capStatus" data-phase="idle">
+            <div class="cap-text" id="capText">Listo. Aplique la masa, espere la estabilidad y registre.</div>
+            <div class="progress"><div class="progress-bar" id="capBar"></div></div>
+            <button class="btn sm ghost" id="btnCancelCap" hidden>Cancelar</button>
+          </div>
+
+          <div class="mini-chart">
+            <div class="mini-h">Lectura filtrada · últimos 15 s</div>
+            <div class="chart-wrap mini"><canvas id="miniChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card grow">
+          <div class="card-h">
+            <h3>Curva de calibración experimental</h3>
+            <div class="toolbar">
+              <label class="tb-field">Estimar con
+                <select id="estSeries">
+                  <option value="carga">Curva de carga</option>
+                  <option value="descarga">Curva de descarga</option>
+                  <option value="combinada">Combinada (si histéresis baja)</option>
+                </select>
+              </label>
+              <label class="chk"><input type="checkbox" id="calFull"><i class="box"></i>Eje X 0–4095</label>
+            </div>
+          </div>
+          <div class="chart-wrap cal"><canvas id="calChart"></canvas></div>
+          <div class="validation" id="validation"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h3>Puntos registrados <span class="count" id="ptCount">0</span></h3>
+          <div class="toolbar">
+            <label class="tb-field">Mostrar
+              <select id="ptFilter"><option value="all">Todas las series</option><option value="carga">Carga</option><option value="descarga">Descarga</option></select>
+            </label>
+            <button class="btn sm danger" id="btnClearPoints">Limpiar todos…</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data" id="ptTable">
+            <thead><tr>
+              <th>#</th><th>Serie</th><th class="r">Masa (g)</th><th class="r">ADC prom</th><th class="r">ADC mín</th>
+              <th class="r">ADC máx</th><th class="r">σ (cuentas)</th><th class="r">Tensión (mV)</th><th class="r">n</th>
+              <th>Fecha y hora</th><th>Estado</th><th></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- ANÁLISIS -->
+    <section class="tab-page" id="tab-analysis">
+      <div class="summary-grid" id="summary"></div>
+      <div class="card">
+        <div class="card-h"><h3>Histéresis (masas comunes a carga y descarga)</h3></div>
+        <p class="hint">ΔADC = ADC<sub>descarga</sub> − ADC<sub>carga</sub>. % del rango = |ΔADC| / (rango ADC de la curva de carga). Error equivalente = masa que la curva de carga asignaría a la lectura de descarga − masa real.</p>
+        <div class="table-wrap"><table class="data" id="hystTable"><thead><tr>
+          <th class="r">Masa (g)</th><th class="r">ADC carga</th><th class="r">ADC descarga</th><th class="r">ΔADC</th><th class="r">% del rango</th><th class="r">Error equiv. (g)</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Repetibilidad (masas con ≥ 2 registros en la misma serie)</h3></div>
+        <p class="hint">σ entre repeticiones de los promedios de cada punto. σ equivalente en gramos = σ × sensibilidad local de la curva (g/cuenta).</p>
+        <div class="table-wrap"><table class="data" id="repTable"><thead><tr>
+          <th>Serie</th><th class="r">Masa (g)</th><th class="r">n</th><th>Puntos</th><th class="r">ADC medio</th><th class="r">σ (cuentas)</th><th class="r">Rango (cuentas)</th><th class="r">CV (%)</th><th class="r">σ equiv. (g)</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Nodos de las curvas</h3></div>
+        <p class="hint">Cada nodo es el promedio de los puntos incluidos de una misma masa en una serie. Sensibilidad = Δmasa/ΔADC promedio de los tramos adyacentes.</p>
+        <div class="table-wrap"><table class="data" id="nodeTable"><thead><tr>
+          <th>Serie</th><th class="r">Masa (g)</th><th class="r">ADC</th><th class="r">Tensión (mV)</th><th class="r">n</th><th class="r">Sensibilidad (g/cuenta)</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- DATOS -->
+    <section class="tab-page" id="tab-data">
+      <div class="data-grid">
+        <div class="card">
+          <div class="card-h"><h3>Calibración actual</h3><button class="btn sm" id="btnNewCal">Nueva calibración…</button></div>
+          <label class="field"><span class="field-k">Nombre</span><input type="text" id="calName" maxlength="80"></label>
+          <label class="field"><span class="field-k">Notas (montaje, superficie de apoyo, temperatura…)</span><textarea id="calNotes" rows="3"></textarea></label>
+          <div class="field-row">
+            <label class="field"><span class="field-k">Resistencia fija</span><div class="input-unit"><input type="number" id="hwR" min="100" step="1"><span>Ω</span></div></label>
+            <label class="field"><span class="field-k">Tensión del divisor</span><div class="input-unit"><input type="number" id="hwV" min="1000" max="3600" step="1"><span>mV</span></div></label>
+          </div>
+          <p class="hint">Estos valores solo se usan para estimar R<sub>FSR</sub> y quedan documentados en la exportación. Si cambia la resistencia física, la curva existente deja de ser válida: inicie una calibración nueva.</p>
+          <div class="kv"><span>Creada</span><b class="mono" id="calCreated">—</b></div>
+          <div class="kv"><span>Última modificación</span><b class="mono" id="calModified">—</b></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Exportar</h3></div>
+          <label class="field"><span class="field-k">Formato CSV</span>
+            <select id="csvFormat">
+              <option value="es">Excel regional español  ( ;  y coma decimal )</option>
+              <option value="intl">Internacional  ( ,  y punto decimal )</option>
+            </select>
+          </label>
+          <div class="export-list">
+            <button class="btn" id="btnExpPoints">Puntos de calibración · CSV</button>
+            <button class="btn" id="btnExpAcq">Datos de adquisición · CSV</button>
+            <button class="btn" id="btnExpJson">Calibración completa · JSON</button>
+          </div>
+          <div class="kv"><span>Registro de adquisición</span><b class="mono" id="logInfo2">0 muestras</b></div>
+          <button class="btn sm ghost" id="btnClearLog">Descartar registro de adquisición…</button>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Guardado local (navegador)</h3><button class="btn sm primary" id="btnSaveLib">Guardar calibración actual</button></div>
+          <p class="hint">La calibración de trabajo se guarda automáticamente en este navegador. Aquí puede conservar versiones con nombre. Para un respaldo permanente use la exportación JSON.</p>
+          <div class="field">
+            <span class="field-k">Cargar desde archivo</span>
+            <label class="btn file-btn">Importar JSON…<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+          </div>
+          <div class="lib-list" id="libList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Criterios de adquisición</h3></div>
+          <div class="field-row">
+            <label class="field"><span class="field-k">Ventana de estabilidad</span><div class="input-unit"><input type="number" id="cfgStabWin" min="0.5" max="30" step="0.5"><span>s</span></div></label>
+            <label class="field"><span class="field-k">Tiempo estable previo a captura</span><div class="input-unit"><input type="number" id="cfgHold" min="0" max="30" step="0.5"><span>s</span></div></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span class="field-k">σ máxima (estable)</span><div class="input-unit"><input type="number" id="cfgStd" min="0" step="0.5"><span>cuentas</span></div></label>
+            <label class="field"><span class="field-k">Rango máximo (estable)</span><div class="input-unit"><input type="number" id="cfgRange" min="0" step="1"><span>cuentas</span></div></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span class="field-k">Espera máxima de estabilidad</span><div class="input-unit"><input type="number" id="cfgTimeout" min="5" max="600" step="5"><span>s</span></div></label>
+            <label class="field"><span class="field-k">Umbral de histéresis para combinar</span><div class="input-unit"><input type="number" id="cfgHyst" min="0" max="100" step="0.5"><span>% rango</span></div></label>
+          </div>
+          <label class="chk block"><input type="checkbox" id="cfgAutoStart"><i class="box"></i>Iniciar la adquisición automáticamente al conectar</label>
+          <p class="hint">El FSR402 presenta deriva (creep) bajo carga constante; un criterio demasiado estricto puede impedir la captura. Ajuste según el ruido observado en el Monitor.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- =========================================================== Diálogos -->
+<dialog id="dlgEdit" class="dlg">
+  <form method="dialog" id="editForm">
+    <h3 id="editTitle">Editar punto</h3>
+    <p class="hint">Las lecturas medidas (ADC, σ, tensión) no son editables: solo los datos asignados por el usuario.</p>
+    <div class="field-row">
+      <label class="field"><span class="field-k">Masa</span><div class="input-unit"><input type="number" id="editMass" min="0" step="any" required><span>g</span></div></label>
+      <label class="field"><span class="field-k">Serie</span><select id="editSeries"><option value="carga">Carga</option><option value="descarga">Descarga</option></select></label>
+    </div>
+    <label class="chk block"><input type="checkbox" id="editIncluded"><i class="box"></i>Incluir en la curva de calibración</label>
+    <label class="field"><span class="field-k">Nota</span><input type="text" id="editNote" maxlength="200"></label>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn primary" value="ok">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConfirm" class="dlg">
+  <form method="dialog">
+    <h3 id="cfTitle">Confirmar</h3>
+    <div id="cfBody" class="dlg-body"></div>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel">Cancelar</button>
+      <button class="btn primary" value="ok" id="cfOk">Aceptar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

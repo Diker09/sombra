@@ -1,0 +1,345 @@
+{
+ "source": "so_arm100.xml",
+ "units": "m, rad",
+ "joints": [
+  "Rotation",
+  "Pitch",
+  "Elbow",
+  "Wrist_Pitch",
+  "Wrist_Roll",
+  "Jaw"
+ ],
+ "poses_sim": {
+  "home": [
+   0.0,
+   -1.57,
+   1.57,
+   1.57,
+   -1.57,
+   0.0
+  ],
+  "rest": [
+   0.0,
+   -3.32,
+   3.11,
+   1.18,
+   0.0,
+   -0.174
+  ]
+ },
+ "root": {
+  "name": "Base",
+  "pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "joint": null,
+  "geoms": [
+   {
+    "mesh": "Base.stl",
+    "rgba": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "mesh": "Base_Motor.stl",
+    "rgba": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ]
+   }
+  ],
+  "children": [
+   {
+    "name": "Rotation_Pitch",
+    "pos": [
+     0.0,
+     -0.0452,
+     0.0165
+    ],
+    "joint": {
+     "name": "Rotation",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "range": [
+      -1.92,
+      1.92
+     ]
+    },
+    "geoms": [
+     {
+      "mesh": "Rotation_Pitch.stl",
+      "rgba": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "mesh": "Rotation_Pitch_Motor.stl",
+      "rgba": [
+       0.1,
+       0.1,
+       0.1,
+       1.0
+      ]
+     }
+    ],
+    "children": [
+     {
+      "name": "Upper_Arm",
+      "pos": [
+       0.0,
+       0.1025,
+       0.0306
+      ],
+      "joint": {
+       "name": "Pitch",
+       "axis": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "range": [
+        -3.32,
+        0.174
+       ]
+      },
+      "geoms": [
+       {
+        "mesh": "Upper_Arm.stl",
+        "rgba": [
+         1.0,
+         1.0,
+         1.0,
+         1.0
+        ]
+       },
+       {
+        "mesh": "Upper_Arm_Motor.stl",
+        "rgba": [
+         0.1,
+         0.1,
+         0.1,
+         1.0
+        ]
+       }
+      ],
+      "children": [
+       {
+        "name": "Lower_Arm",
+        "pos": [
+         0.0,
+         0.11257,
+         0.028
+        ],
+        "joint": {
+         "name": "Elbow",
+         "axis": [
+          1.0,
+          0.0,
+          0.0
+         ],
+         "range": [
+          -0.174,
+          3.14
+         ]
+        },
+        "geoms": [
+         {
+          "mesh": "Lower_Arm.stl",
+          "rgba": [
+           1.0,
+           1.0,
+           1.0,
+           1.0
+          ]
+         },
+         {
+          "mesh": "Lower_Arm_Motor.stl",
+          "rgba": [
+           0.1,
+           0.1,
+           0.1,
+           1.0
+          ]
+         }
+        ],
+        "children": [
+         {
+          "name": "Wrist_Pitch_Roll",
+          "pos": [
+           0.0,
+           0.0052,
+           0.1349
+          ],
+          "joint": {
+           "name": "Wrist_Pitch",
+           "axis": [
+            1.0,
+            0.0,
+            0.0
+           ],
+           "range": [
+            -1.66,
+            1.66
+           ]
+          },
+          "geoms": [
+           {
+            "mesh": "Wrist_Pitch_Roll.stl",
+            "rgba": [
+             1.0,
+             1.0,
+             1.0,
+             1.0
+            ]
+           },
+           {
+            "mesh": "Wrist_Pitch_Roll_Motor.stl",
+            "rgba": [
+             0.1,
+             0.1,
+             0.1,
+             1.0
+            ]
+           }
+          ],
+          "children": [
+           {
+            "name": "Fixed_Jaw",
+            "pos": [
+             0.0,
+             -0.0601,
+             0.0
+            ],
+            "joint": {
+             "name": "Wrist_Roll",
+             "axis": [
+              0.0,
+              1.0,
+              0.0
+             ],
+             "range": [
+              -2.79,
+              2.79
+             ]
+            },
+            "geoms": [
+             {
+              "mesh": "Fixed_Jaw.stl",
+              "rgba": [
+               1.0,
+               1.0,
+               1.0,
+               1.0
+              ]
+             },
+             {
+              "mesh": "Fixed_Jaw_Motor.stl",
+              "rgba": [
+               0.1,
+               0.1,
+               0.1,
+               1.0
+              ]
+             }
+            ],
+            "children": [
+             {
+              "name": "Moving_Jaw",
+              "pos": [
+               -0.0202,
+               -0.0244,
+               0.0
+              ],
+              "joint": {
+               "name": "Jaw",
+               "axis": [
+                0.0,
+                0.0,
+                1.0
+               ],
+               "range": [
+                -0.174,
+                1.75
+               ]
+              },
+              "geoms": [
+               {
+                "mesh": "Moving_Jaw.stl",
+                "rgba": [
+                 1.0,
+                 1.0,
+                 1.0,
+                 1.0
+                ]
+               }
+              ],
+              "children": [],
+              "quat_wxyz": [
+               1.3492399999817955e-11,
+               -3.6732099999504398e-06,
+               0.9999999999865077,
+               -3.6732099999504398e-06
+              ]
+             }
+            ],
+            "quat_wxyz": [
+             0.7071090180427968,
+             0.0,
+             0.7071045443232221,
+             0.0
+            ]
+           }
+          ],
+          "quat_wxyz": [
+           0.7071090180427968,
+           -0.7071045443232221,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "quat_wxyz": [
+         0.7071090180427968,
+         -0.7071045443232221,
+         0.0,
+         0.0
+        ]
+       }
+      ],
+      "quat_wxyz": [
+       0.7071090180427968,
+       0.7071045443232221,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "quat_wxyz": [
+     0.7071052811843601,
+     0.707108281185553,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "quat_wxyz": [
+   1,
+   0,
+   0,
+   0
+  ]
+ }
+}
