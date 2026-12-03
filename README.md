@@ -22,7 +22,7 @@ FSR402 (gatillo) ─► ADC1                               ▲
 | `03_calibracion_FSR402/` | Banco de calibración del sensor FSR402: firmware Arduino para ESP32 y aplicación web local (Web Serial). |
 | `04_diseno_CAD/` | Código fuente CAD (Python/build123d) y STL de los eslabones generativos, el mango con gatillo y la base con tapa. |
 | `05_fotos/` | Fotos reales del maestro y del esclavo, renders del CAD, captura de la HMI y una pieza gráfica de las 6 articulaciones. |
-| `docs/` | Notas de diseño de las dos PCB (maestro y esclavo, KiCad 7) y la filosofía visual de la presentación. |
+| `docs/` | Notas de diseño de las dos PCB (maestro y esclavo) y la filosofía visual de la presentación. |
 
 ## Aplicaciones y herramientas usadas
 
@@ -60,12 +60,6 @@ Prueba extremo a extremo (necesita `gcc`, Linux/macOS): `python3 02_pc_HMI/prueb
 - **Esclavo:** abrir `01_firmware_micro/esclavo_STM32F401` en VS Code con CMake, preset *Debug*, o abrir `servoserial.ioc` en STM32CubeMX. Los drivers HAL/CMSIS **no se incluyen** (se regeneran con CubeMX o se copian del paquete STM32Cube FW_F4 V1.28.3).
 - **Maestro:** abrir `master.ioc` en STM32CubeMX, regenerar el proyecto y copiar encima `Core/` de esta carpeta (ver la nota).
 
-## Estado y limitaciones (lo que sí y lo que no está probado)
-
-- La HMI, el backend y el protocolo se probaron **sin hardware**: emulador y prueba extremo a extremo (53 casos, según el README del HMI). No están probados con el STM32 real, los servos reales ni una tablet física.
-- **Teleoperación por HC-12:** el firmware del maestro ya envía la trama, pero el lado del esclavo que la consume figura como *pendiente* en el protocolo.
-- Los CAD se verificaron en el modelo 3D; los eslabones del maestro ya están impresos y ensamblados (`foto_real_maestro.png`), falta terminar mango, base y electrónica. Las dos PCB pasaron el DRC de KiCad, pero falta contrastar la disposición de pines con los módulos reales.
-- La captura `05_fotos/hmi_simulacion.png` viene del **emulador**, no del robot. `foto_real_*` son fotos del montaje; los demás `.png` son renders del CAD o gráficos.
 
 ## Nota: archivos que faltan en el firmware del maestro
 
@@ -73,15 +67,6 @@ Prueba extremo a extremo (necesita `gcc`, Linux/macOS): `python3 02_pc_HMI/prueb
 
 ## Subir a GitHub
 
-```bash
-cd SOMBRA_Proyecto
-git init
-git add .
-git commit -m "SOMBRA: brazos maestro-esclavo"
-git branch -M main
-git remote add origin https://github.com/<usuario>/<repositorio>.git
-git push -u origin main
-```
 
 ## Licencias
 
